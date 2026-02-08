@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ai Smartphone Recommender — Preferences</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); }
+    .chip { cursor: pointer; }
+    .priority-on { background: linear-gradient(90deg,#10b981,#06b6d4); color:#011f1a; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-r from-gray-900 via-zinc-900 to-black text-slate-100">
+  <!-- Navbar (reuse same look) -->
+  <header class="fixed top-0 left-0 right-0 z-30">
+    <nav class="max-w-7xl mx-auto flex items-center justify-between p-4 glass">
+      <div class="text-2xl font-extrabold text-blue-400">Ai Smartphone Recommender</div>
+      <ul class="hidden md:flex items-center gap-6 text-sm text-slate-200">
+        <li><a href="index.html" class="hover:text-white">Home</a></li>
+        <li><a href="preferences.html" class="hover:text-white font-semibold">Find Smartphone</a></li>
+        <li><a href="index.html#about" class="hover:text-white">About</a></li>
+        <li><a href="index.html#contact" class="hover:text-white">Contact Us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="pt-28">
+    <section class="max-w-6xl mx-auto px-6 pb-20">
+      <div class="glass p-8 rounded-2xl shadow-lg">
+        <h2 class="text-3xl font-bold">Tell us what you want</h2>
+        <p class="text-slate-300 mt-2">Set your price, preferred brands, specs and priorities. We will use this to recommend phones.</p>
+
+        <form id="prefsForm" class="mt-6 space-y-6">
+          <!-- Price -->
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Price range (₹)</label>
+              <div class="flex gap-4 mt-2 items-center">
+                <input id="priceMin" type="number" min="1000" value="5000" class="w-32 p-2 rounded bg-transparent border border-slate-700">
+                <input id="priceMax" type="number" min="1000" value="50000" class="w-32 p-2 rounded bg-transparent border border-slate-700">
+                <div class="flex-1">
+                  <input id="priceRange" type="range" min="1000" max="150000" value="50000" class="w-full accent-blue-500">
+                </div>
+              </div>
+            </div>
+
+            <!-- Brands multi-select -->
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Preferred brands (optional)</label>
+              <div id="brandList" class="mt-3 flex flex-wrap gap-2">
+                <!-- chips -->
+                <span data-brand="Samsung" class="chip glass px-3 py-1 rounded-full text-sm">Samsung</span>
+                <span data-brand="Apple"  class="chip glass px-3 py-1 rounded-full text-sm">Apple</span>
+                <span data-brand="Xiaomi" class="chip glass px-3 py-1 rounded-full text-sm">Xiaomi / Redmi</span>
+                <span data-brand="Realme"  class="chip glass px-3 py-1 rounded-full text-sm">Realme</span>
+                <span data-brand="OnePlus" class="chip glass px-3 py-1 rounded-full text-sm">OnePlus</span>
+                <span data-brand="Vivo"    class="chip glass px-3 py-1 rounded-full text-sm">Vivo</span>
+                <span data-brand="Poco"    class="chip glass px-3 py-1 rounded-full text-sm">Poco</span>
+                <span data-brand="Oppo"    class="chip glass px-3 py-1 rounded-full text-sm">Oppo</span>
+              </div>
+              <input type="hidden" id="brandsSelected" name="brands" />
+              <p class="text-sm text-slate-400 mt-2">Click to toggle brands. Leave empty to include all brands.</p>
+            </div>
+          </div>
+
+          <!-- Core specs -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-200">RAM (GB)</label>
+              <select id="ram" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Storage (GB)</label>
+              <select id="storage" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="64">64</option>
+                <option value="128">128</option>
+                <option value="256">256</option>
+                <option value="512">512</option>
+                <option value="1024">1 TB</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Battery Capacity (mAh)</label>
+              <select id="battery" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="3000-4000">3000 - 4000</option>
+                <option value="4000-5000">4000 - 5000</option>
+                <option value="5000+">5000+</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Camera -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Rear Camera (MP)</label>
+              <select id="rearCam" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="12-24">12 - 24</option>
+                <option value="48-64">48 - 64</option>
+                <option value="64-108">64 - 108</option>
+                <option value="108+">108+</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Front Camera (MP)</label>
+              <select id="frontCam" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="8">8</option>
+                <option value="12">12</option>
+                <option value="24">24</option>
+                <option value="48">48</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Camera preference</label>
+              <select id="cameraPref" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="balanced">Balanced</option>
+                <option value="decent">Decent camera</option>
+                <option value="very_good">Very good (OIS, night mode)</option>
+                <option value="pro_photography">Pro-level (OIS + advanced features)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Display & Network -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Display Type</label>
+              <select id="displayType" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="LCD">LCD</option>
+                <option value="IPS">IPS</option>
+                <option value="OLED">OLED</option>
+                <option value="AMOLED">AMOLED</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Refresh Rate</label>
+              <select id="refreshRate" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="60">60Hz</option>
+                <option value="90">90Hz</option>
+                <option value="120">120Hz</option>
+                <option value="144">Above 120Hz</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Network</label>
+              <select id="network" class="mt-2 w-full p-2 rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="4G">4G</option>
+                <option value="5G">5G</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Extra toggles & priorities -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Battery priority</label>
+              <div class="mt-2 flex gap-2">
+                <button type="button" data-priority="battery" class="priority-btn w-full py-2 rounded glass">Not important</button>
+                <button type="button" data-priority="battery" class="priority-btn w-full py-2 rounded glass">Important</button>
+                <button type="button" data-priority="battery" class="priority-btn w-full py-2 rounded glass">Top priority</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Performance</label>
+              <div class="mt-2 flex gap-2">
+                <button type="button" data-priority="performance" class="priority-btn w-full py-2 rounded glass">Everyday use</button>
+                <button type="button" data-priority="performance" class="priority-btn w-full py-2 rounded glass">Multitasking</button>
+                <button type="button" data-priority="performance" class="priority-btn w-full py-2 rounded glass">Gaming / High-end</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-200">Display preferences</label>
+              <div class="mt-2 flex gap-2">
+                <button type="button" data-priority="display" class="priority-btn w-full py-2 rounded glass">Balanced</button>
+                <button type="button" data-priority="display" class="priority-btn w-full py-2 rounded glass">High refresh</button>
+                <button type="button" data-priority="display" class="priority-btn w-full py-2 rounded glass">High brightness / HDR</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra / Advanced -->
+          <div>
+            <label class="block text-sm font-medium text-slate-200">Advanced filters (optional)</label>
+            <div class="mt-2 flex gap-3 flex-wrap">
+              <label class="inline-flex items-center gap-2"><input type="checkbox" id="ipRating" /> <span class="text-sm">IP Rating (waterproof)</span></label>
+              <label class="inline-flex items-center gap-2"><input type="checkbox" id="fastCharge" /> <span class="text-sm">Fast charging</span></label>
+              <label class="inline-flex items-center gap-2"><input type="checkbox" id="dualSim" /> <span class="text-sm">Dual SIM</span></label>
+            </div>
+          </div>
+
+          <!-- Hidden: store the selected priorities -->
+          <input type="hidden" id="prioritySelections" name="priorities" />
+
+          <!-- Submit -->
+          <div class="pt-4 text-right">
+            <a id="getRecommendations" href="results.html" class="inline-block px-6 py-3 rounded-lg bg-green-500 text-black font-semibold hover:bg-green-600 transition">Get Recommendations</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal script for interactivity -->
+  <script>
+    // Brand chips multi-select
+    document.querySelectorAll('#brandList .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('bg-blue-500');
+        chip.classList.toggle('text-black');
+        chip.classList.toggle('font-semibold');
+        updateBrandsInput();
+      });
+    });
+
+    function updateBrandsInput(){
+      const selected = Array.from(document.querySelectorAll('#brandList .chip.bg-blue-500')).map(c => c.dataset.brand);
+      document.getElementById('brandsSelected').value = selected.join(',');
+    }
+
+    // Price range simple sync - for demo only
+    const priceRange = document.getElementById('priceRange');
+    const priceMax = document.getElementById('priceMax');
+    priceRange?.addEventListener('input', () => { priceMax.value = priceRange.value; });
+
+    // Priority buttons: mark selection (only one per group)
+    document.querySelectorAll('.priority-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const group = btn.getAttribute('data-priority') || btn.dataset.priority;
+        // find buttons with same group
+        const siblings = Array.from(document.querySelectorAll(`.priority-btn[data-priority="${group}"]`));
+        siblings.forEach(s => s.classList.remove('priority-on', 'text-black'));
+        btn.classList.add('priority-on', 'text-black');
+        updatePriorities();
+      });
+    });
+
+    function updatePriorities(){
+      const groups = ['battery','performance','display'];
+      const out = {};
+      groups.forEach(g => {
+        const el = document.querySelector(`.priority-btn[data-priority="${g}"].priority-on`);
+        out[g] = el ? el.textContent.trim() : '';
+      });
+      document.getElementById('prioritySelections').value = JSON.stringify(out);
+    }
+
+    // On form submit you will POST this data to backend. For now the "Get Recommendations" link goes to results.html.
+  </script>
+</body>
+</html>

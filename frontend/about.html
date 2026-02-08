@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smartphone Recommender — About</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 py-4">
+        <div class="container mx-auto px-4">
+            <nav class="glass rounded-2xl flex items-center justify-between p-4">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-black text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">SmartRec</span>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="preferences.html" class="nav-link">Find Phone</a>
+                    <a href="compare.html" class="nav-link">Compare</a>
+                    <a href="about.html" class="nav-link">About</a>
+                    <!-- Add this to your nav menu -->
+<a href="admin.html" class="nav-link">Admin</a>
+                    <a href="contact.html" class="nav-link">Contact</a>
+                </div>
+
+                <button class="md:hidden text-white text-2xl" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu glass rounded-xl mt-2 mx-4 p-4 hidden" id="mobileMenu">
+            <a href="index.html" class="block py-2 px-4 rounded hover:bg-white/5">Home</a>
+            <a href="preferences.html" class="block py-2 px-4 rounded hover:bg-white/5">Find Phone</a>
+            <a href="compare.html" class="block py-2 px-4 rounded hover:bg-white/5">Compare</a>
+            <a href="about.html" class="block py-2 px-4 rounded hover:bg-white/5">About</a>
+            <a href="contact.html" class="block py-2 px-4 rounded hover:bg-white/5">Contact</a>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-20 px-4">
+        <div class="container mx-auto max-w-4xl">
+            <div class="glass rounded-3xl p-8 mb-8">
+                <h1 class="text-4xl font-bold mb-6">About SmartRec</h1>
+                <p class="text-slate-300 text-lg mb-6">
+                    SmartRec is an AI-powered smartphone recommendation system designed to help you find the perfect device that matches your needs, preferences, and budget.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div class="glass rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mb-4">
+                        <i class="fas fa-brain text-blue-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">AI-Powered Recommendations</h3>
+                    <p class="text-slate-400">Our advanced machine learning algorithms analyze thousands of data points to provide personalized smartphone recommendations.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+                        <i class="fas fa-database text-green-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Comprehensive Database</h3>
+                    <p class="text-slate-400">We maintain an extensive database of smartphones with up-to-date specifications, prices, and user reviews.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-4">
+                        <i class="fas fa-balance-scale text-purple-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Smart Comparison</h3>
+                    <p class="text-slate-400">Compare multiple phones side-by-side with detailed specifications and feature analysis.</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6">
+                    <div class="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-line text-orange-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Real-time Updates</h3>
+                    <p class="text-slate-400">Get the latest prices and availability from multiple retailers in real-time.</p>
+                </div>
+            </div>
+
+            <div class="glass rounded-3xl p-8">
+                <h2 class="text-2xl font-bold mb-6">How It Works</h2>
+                <div class="space-y-6">
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center mr-4 mt-1 flex-shrink-0">
+                            <span class="text-white font-semibold">1</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">Set Your Preferences</h3>
+                            <p class="text-slate-400">Tell us about your budget, preferred brands, and what features matter most to you - camera, battery, performance, etc.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center mr-4 mt-1 flex-shrink-0">
+                            <span class="text-white font-semibold">2</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">AI Analysis</h3>
+                            <p class="text-slate-400">Our AI analyzes your preferences against our comprehensive database of smartphones and their specifications.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center mr-4 mt-1 flex-shrink-0">
+                            <span class="text-white font-semibold">3</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2">Get Recommendations</h3>
+                            <p class="text-slate-400">Receive personalized smartphone recommendations with detailed comparisons and buying options.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 border-t border-slate-800">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center">
+                            <i class="fas fa-mobile-alt text-black"></i>
+                        </div>
+                        <span class="text-xl font-bold gradient-text">SmartRec</span>
+                    </div>
+                    <p class="text-slate-400 mb-4">AI-powered smartphone recommendations tailored to your needs and preferences.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Navigation</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-slate-400 hover:text-white transition">Home</a></li>
+                        <li><a href="preferences.html" class="text-slate-400 hover:text-white transition">Find Phone</a></li>
+                        <li><a href="compare.html" class="text-slate-400 hover:text-white transition">Compare</a></li>
+                        <li><a href="about.html" class="text-slate-400 hover:text-white transition">About Us</a></li>
+                        <li><a href="contact.html" class="text-slate-400 hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Buying Guide</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Phone Reviews</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact Us</h3>
+                    <ul class="space-y-2">
+                        <li class="text-slate-400"><i class="fas fa-envelope mr-2"></i> support@smartrec.ai</li>
+                        <li class="text-slate-400"><i class="fas fa-phone mr-2"></i> +91 98765 43210</li>
+                        <li class="text-slate-400"><i class="fas fa-map-marker-alt mr-2"></i> Mumbai, India</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800 mt-10 pt-6 text-center text-slate-500">
+                <p>© 2023 SmartRec AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/shared.js"></script>
+</body>
+</html>

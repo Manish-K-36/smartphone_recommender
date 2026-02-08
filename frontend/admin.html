@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AI Smartphone Recommender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 py-4">
+        <div class="container mx-auto px-4">
+            <nav class="glass rounded-2xl flex items-center justify-between p-4">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-black text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">SmartRec Admin</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="btn-secondary px-4 py-2 rounded-lg">Back to Main</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-20 px-4">
+        <div class="container mx-auto max-w-6xl">
+            <h1 class="text-4xl font-bold mb-8 text-center">Admin Dashboard</h1>
+            
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass rounded-2xl p-6 text-center">
+                    <div class="text-3xl font-bold text-blue-400 mb-2" id="totalPhones">--</div>
+                    <div class="text-slate-400">Total Phones</div>
+                </div>
+                <div class="glass rounded-2xl p-6 text-center">
+                    <div class="text-3xl font-bold text-green-400 mb-2" id="avgRating">--</div>
+                    <div class="text-slate-400">Avg Rating</div>
+                </div>
+                <div class="glass rounded-2xl p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-400 mb-2" id="brandsCount">--</div>
+                    <div class="text-slate-400">Brands</div>
+                </div>
+                <div class="glass rounded-2xl p-6 text-center">
+                    <div class="text-3xl font-bold text-orange-400 mb-2" id="sourcesCount">--</div>
+                    <div class="text-slate-400">Data Sources</div>
+                </div>
+            </div>
+
+            <!-- Scraping Controls -->
+            <div class="glass rounded-2xl p-6 mb-8">
+                <h2 class="text-2xl font-bold mb-4">Web Scraping Controls</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm mb-2">Search Term</label>
+                        <input type="text" id="searchTerm" value="smartphone" class="form-control">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-2">Limit</label>
+                        <input type="number" id="scrapeLimit" value="5" class="form-control">
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="scrapeAmazon()" class="btn-primary w-full py-3">
+                            <i class="fab fa-amazon mr-2"></i>Scrape Amazon
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="scrapeFlipkart()" class="btn-secondary py-3">
+                        <i class="fas fa-shopping-cart mr-2"></i>Scrape Flipkart
+                    </button>
+                    <button onclick="scrapeBoth()" class="btn-primary py-3">
+                        <i class="fas fa-sync-alt mr-2"></i>Scrape Both
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Display -->
+            <div class="glass rounded-2xl p-6">
+                <h2 class="text-2xl font-bold mb-4">Scraping Results</h2>
+                <div id="scrapingResults" class="space-y-4">
+                    <div class="text-center text-slate-400 py-8">
+                        <i class="fas fa-search text-4xl mb-4"></i>
+                        <p>Run a scraping operation to see results here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        // Load stats on page load
+        document.addEventListener('DOMContentLoaded', loadStats);
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.stats;
+                    document.getElementById('totalPhones').textContent = stats.total_phones;
+                    document.getElementById('avgRating').textContent = stats.average_rating;
+                    document.getElementById('brandsCount').textContent = Object.keys(stats.brands).length;
+                    document.getElementById('sourcesCount').textContent = stats.sources.length;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function scrapeAmazon() {
+            await scrapePlatform('amazon');
+        }
+
+        async function scrapeFlipkart() {
+            await scrapePlatform('flipkart');
+        }
+
+        async function scrapeBoth() {
+            await scrapePlatform('both');
+        }
+
+        async function scrapePlatform(platform) {
+            const searchTerm = document.getElementById('searchTerm').value;
+            const limit = document.getElementById('scrapeLimit').value;
+            
+            const resultsDiv = document.getElementById('scrapingResults');
+            resultsDiv.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin text-2xl"></i><p class="mt-2">Scraping...</p></div>';
+            
+            try {
+                let url;
+                if (platform === 'both') {
+                    url = `${API_BASE}/scrape/both?q=${encodeURIComponent(searchTerm)}&limit=${limit}`;
+                } else {
+                    url = `${API_BASE}/scrape/${platform}?q=${encodeURIComponent(searchTerm)}&limit=${limit}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayScrapingResults(data, platform);
+                } else {
+                    resultsDiv.innerHTML = `<div class="text-red-400 text-center py-4"><i class="fas fa-exclamation-triangle"></i><p>Error: ${data.error}</p></div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="text-red-400 text-center py-4"><i class="fas fa-exclamation-triangle"></i><p>Connection error: ${error.message}</p></div>`;
+            }
+        }
+
+        function displayScrapingResults(data, platform) {
+            const resultsDiv = document.getElementById('scrapingResults');
+            let html = `
+                <div class="bg-green-400/20 text-green-400 p-4 rounded-lg mb-4">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    ${data.message}
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            `;
+            
+            data.phones.forEach(phone => {
+                html += `
+                    <div class="glass rounded-xl p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-semibold text-sm">${phone.name}</h3>
+                            <span class="bg-blue-400/20 text-blue-400 text-xs px-2 py-1 rounded">${phone.source}</span>
+                        </div>
+                        <div class="text-2xl font-bold text-green-400 mb-2">₹${phone.price.toLocaleString()}</div>
+                        <div class="text-sm text-slate-400 space-y-1">
+                            <div>Brand: ${phone.brand}</div>
+                            <div>RAM: ${phone.ram}GB | Storage: ${phone.storage}GB</div>
+                            <div>Rating: ${phone.rating} ⭐</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+            
+            // Refresh stats
+            loadStats();
+        }
+    </script>
+</body>
+</html>

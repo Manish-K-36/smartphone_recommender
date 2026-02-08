@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ai Smartphone Recommender — Preferences</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-900 via-zinc-900 to-black text-slate-100">
+  <div id="site-header"></div>
+
+  <main class="pt-28 pb-20">
+    <section class="max-w-5xl mx-auto px-6">
+      <div class="glass p-8 rounded-2xl shadow-lg">
+        <h2 class="text-3xl font-bold">Tell us what you want</h2>
+        <p class="text-slate-300 mt-2">Set price, brands, specs and relative priorities — we'll use this to compute a weighted score later.</p>
+
+        <form id="prefsForm" class="mt-6 space-y-6" onsubmit="return false;">
+          <!-- Price range -->
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm block mb-2">Min Price (₹)</label>
+              <input id="priceMin" name="priceMin" type="number" min="0" value="5000" class="w-full p-2 rounded bg-transparent border border-slate-700">
+            </div>
+            <div>
+              <label class="text-sm block mb-2">Max Price (₹)</label>
+              <input id="priceMax" name="priceMax" type="number" min="0" value="50000" class="w-full p-2 rounded bg-transparent border border-slate-700">
+            </div>
+          </div>
+
+          <!-- Brands chips -->
+          <div>
+            <label class="text-sm block mb-2">Preferred brands (optional)</label>
+            <div id="brandList" class="flex flex-wrap gap-2">
+              <span data-brand="Samsung" class="chip glass px-3 py-1 rounded-full text-sm cursor-pointer">Samsung</span>
+              <span data-brand="Apple" class="chip glass px-3 py-1 rounded-full text-sm cursor-pointer">Apple</span>
+              <span data-brand="Xiaomi" class="chip glass px-3 py-1 rounded-full text-sm cursor-pointer">Xiaomi</span>
+              <span data-brand="Realme" class="chip glass px-3 py-1 rounded-full text-sm cursor-pointer">Realme</span>
+              <span data-brand="OnePlus" class="chip glass px-3 py-1 rounded-full text-sm cursor-pointer">OnePlus</span>
+              <span data-brand="Vivo" class="chip glass px-3 py-1 rounded-full text-sm cursor-pointer">Vivo</span>
+              <span data-brand="Oppo" class="chip glass px-3 py-1 rounded-full text-sm cursor-pointer">Oppo</span>
+            </div>
+            <input type="hidden" id="brandsSelected" name="brands">
+          </div>
+
+          <!-- Core specs -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm mb-2">RAM (GB)</label>
+              <select id="ram" name="ram" class="p-2 w-full rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm mb-2">Storage (GB)</label>
+              <select id="storage" name="storage" class="p-2 w-full rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="64">64</option>
+                <option value="128">128</option>
+                <option value="256">256</option>
+                <option value="512">512</option>
+                <option value="1024">1024</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm mb-2">Battery (mAh)</label>
+              <select id="battery" name="battery" class="p-2 w-full rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="3000-4000">3000-4000</option>
+                <option value="4000-5000">4000-5000</option>
+                <option value="5000+">5000+</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Camera & Display -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm mb-2">Rear Camera (MP)</label>
+              <select id="rearCam" name="rearCam" class="p-2 w-full rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="12-24">12-24</option>
+                <option value="48-64">48-64</option>
+                <option value="64-108">64-108</option>
+                <option value="108+">108+</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm mb-2">Front Camera (MP)</label>
+              <select id="frontCam" name="frontCam" class="p-2 w-full rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="8">8</option>
+                <option value="12">12</option>
+                <option value="24">24</option>
+                <option value="48">48</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm mb-2">Display Type</label>
+              <select id="displayType" name="displayType" class="p-2 w-full rounded bg-transparent border border-slate-700">
+                <option value="">Any</option>
+                <option value="LCD">LCD</option>
+                <option value="IPS">IPS</option>
+                <option value="OLED">OLED</option>
+                <option value="AMOLED">AMOLED</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Priority sliders (weights) -->
+          <div class="mt-4">
+            <h3 class="text-sm font-semibold">Set priorities (drag sliders 0–100 — higher = more important)</h3>
+            <div class="grid gap-4 mt-3">
+              <div>
+                <label class="text-xs">Battery importance: <span id="wBatteryVal" class="font-semibold">30</span></label>
+                <input id="wBattery" type="range" min="0" max="100" value="30" class="w-full accent-blue-400">
+              </div>
+              <div>
+                <label class="text-xs">Camera importance: <span id="wCameraVal" class="font-semibold">30</span></label>
+                <input id="wCamera" type="range" min="0" max="100" value="30" class="w-full accent-blue-400">
+              </div>
+              <div>
+                <label class="text-xs">Performance importance: <span id="wPerfVal" class="font-semibold">30</span></label>
+                <input id="wPerf" type="range" min="0" max="100" value="30" class="w-full accent-blue-400">
+              </div>
+              <div>
+                <label class="text-xs">Display importance: <span id="wDisplayVal" class="font-semibold">10</span></label>
+                <input id="wDisplay" type="range" min="0" max="100" value="10" class="w-full accent-blue-400">
+              </div>
+            </div>
+            <p class="text-sm text-slate-400 mt-2">These sliders will be converted to relative weights in the backend (or used on the client for a rule-based ranking).</p>
+          </div>
+
+          <!-- Advanced toggles -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <label class="inline-flex items-center gap-2"><input id="ipRating" name="ipRating" type="checkbox"> IP Rating</label>
+            <label class="inline-flex items-center gap-2"><input id="fastCharge" name="fastCharge" type="checkbox"> Fast Charge</label>
+            <label class="inline-flex items-center gap-2"><input id="dualSim" name="dualSim" type="checkbox"> Dual SIM</label>
+          </div>
+
+          <!-- Get recommendations -->
+          <div class="pt-4 text-right">
+            <button id="getRecommendations" class="px-6 py-3 rounded-md bg-green-400 text-black font-semibold hover:scale-105 transition">Get Recommendations</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/prefs.js"></script>
+</body>
+</html>

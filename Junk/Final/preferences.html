@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai Smartphone Recommender - Preferences</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 py-4">
+        <div class="container mx-auto px-4">
+            <nav class="glass rounded-2xl flex items-center justify-between p-4">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-black text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Ai Smartphone Recommender</span>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="preferences.html" class="nav-link">Find Smartphone</a>
+                    <a href="compare.html" class="nav-link">Compare</a>
+                    <a href="about.html" class="nav-link">About</a>
+                    <a href="contact.html" class="nav-link">Contact Us</a>
+                </div>
+
+                <button class="md:hidden text-white text-2xl" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="mobile-menu glass rounded-xl p-4 absolute top-full left-0 right-0 mt-2 mx-4 hidden">
+                <a href="index.html" class="block py-2 px-4 rounded hover:bg-white/5">Home</a>
+                <a href="preferences.html" class="block py-2 px-4 rounded hover:bg-white/5">Find Smartphone</a>
+                <a href="compare.html" class="block py-2 px-4 rounded hover:bg-white/5">Compare</a>
+                <a href="about.html" class="block py-2 px-4 rounded hover:bg-white/5">About</a>
+                <a href="contact.html" class="block py-2 px-4 rounded hover:bg-white/5">Contact Us</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Preferences Form -->
+    <section class="pt-32 pb-20 px-4">
+        <div class="container mx-auto max-w-4xl">
+            <div class="glass rounded-3xl p-8">
+                <h2 class="text-3xl font-bold mb-4">Tell us what you want</h2>
+                <p class="text-slate-300 mb-8">Set your price, preferred brands, specs and priorities. We will use this to recommend phones.</p>
+
+                <form id="prefForm" class="space-y-8">
+                    <!-- Price Range -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Price Range (₹)</label>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <input type="number" id="minPrice" min="0" value="0" class="form-control" placeholder="Min Price">
+                            <input type="number" id="maxPrice" min="0" value="200000" class="form-control" placeholder="Max Price">
+                        </div>
+                    </div>
+
+                    <!-- Brands -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Preferred Brands (optional, multi-select)</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="Samsung">Samsung</button>
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="Apple">Apple</button>
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="Xiaomi / Redmi">Xiaomi / Redmi</button>
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="Realme">Realme</button>
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="OnePlus">OnePlus</button>
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="Vivo">Vivo</button>
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="Poco">Poco</button>
+                            <button type="button" class="brand-btn chip px-4 py-2 rounded-full glass" data-brand="Oppo">Oppo</button>
+                        </div>
+                    </div>
+
+                    <!-- Specifications -->
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">RAM (GB)</label>
+                            <select id="ram" class="form-control">
+                                <option>Any</option>
+                                <option>4</option>
+                                <option>6</option>
+                                <option>8</option>
+                                <option>12</option>
+                                <option>16</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Storage (GB)</label>
+                            <select id="storage" class="form-control">
+                                <option>Any</option>
+                                <option>64</option>
+                                <option>128</option>
+                                <option>256</option>
+                                <option>512</option>
+                                <option>1 TB</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Battery Capacity (mAh)</label>
+                            <select id="battery" class="form-control">
+                                <option>Any</option>
+                                <option>3000 - 4000</option>
+                                <option>4000 - 5000</option>
+                                <option>5000+</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Rear Camera (MP)</label>
+                            <select id="rearCamera" class="form-control">
+                                <option>Any</option>
+                                <option>12 - 24</option>
+                                <option>48 - 64</option>
+                                <option>64 - 108</option>
+                                <option>108+</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Front Camera (MP)</label>
+                            <select id="frontCamera" class="form-control">
+                                <option>Any</option>
+                                <option>8</option>
+                                <option>12</option>
+                                <option>24</option>
+                                <option>48</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Display Type</label>
+                            <select id="displayType" class="form-control">
+                                <option>Any</option>
+                                <option>LCD</option>
+                                <option>IPS</option>
+                                <option>OLED</option>
+                                <option>AMOLED</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Network</label>
+                            <select id="network" class="form-control">
+                                <option>Any</option>
+                                <option>4G</option>
+                                <option>5G</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Priorities -->
+                    <div class="space-y-4">
+                        <label class="block text-sm font-medium">Camera Quality Priority</label>
+                        <select id="cameraPriority" class="form-control">
+                            <option>Basic</option>
+                            <option>Decent</option>
+                            <option>Very Good (OIS, Night Mode)</option>
+                            <option>Pro-Level (Advanced Features)</option>
+                        </select>
+
+                        <label class="block text-sm font-medium">Battery Life Priority</label>
+                        <select id="batteryPriority" class="form-control">
+                            <option>Standard</option>
+                            <option>Long Lasting</option>
+                            <option>Very Long (Top Priority)</option>
+                        </select>
+
+                        <label class="block text-sm font-medium">Performance Priority</label>
+                        <select id="performancePriority" class="form-control">
+                            <option>Basic Daily Use</option>
+                            <option>Heavy Usage</option>
+                            <option>Gaming / High-End</option>
+                        </select>
+
+                        <label class="block text-sm font-medium">Display Priority</label>
+                        <select id="displayPriority" class="form-control">
+                            <option>Balanced</option>
+                            <option>High Refresh Rate</option>
+                            <option>High Brightness / HDR</option>
+                        </select>
+
+                        <label class="block text-sm font-medium">Refresh Rate</label>
+                        <select id="refreshRate" class="form-control">
+                            <option>Any</option>
+                            <option>60Hz</option>
+                            <option>90Hz</option>
+                            <option>120Hz</option>
+                            <option>Above 120Hz</option>
+                        </select>
+
+                        <label class="block text-sm font-medium">IP Rating</label>
+                        <select id="ipRating" class="form-control">
+                            <option>Any</option>
+                            <option>IP67</option>
+                            <option>IP68</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full py-4 rounded-full font-semibold text-lg">Get Recommendations</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 border-t border-slate-800">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center">
+                            <i class="fas fa-mobile-alt text-black"></i>
+                        </div>
+                        <span class="text-xl font-bold gradient-text">Ai Smartphone Recommender</span>
+                    </div>
+                    <p class="text-slate-400 mb-4">AI-powered smartphone recommendations tailored to your needs and preferences.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Navigation</h3>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-slate-400 hover:text-white transition">Home</a></li>
+                        <li><a href="preferences.html" class="text-slate-400 hover:text-white transition">Find Smartphone</a></li>
+                        <li><a href="compare.html" class="text-slate-400 hover:text-white transition">Compare</a></li>
+                        <li><a href="about.html" class="text-slate-400 hover:text-white transition">About</a></li>
+                        <li><a href="contact.html" class="text-slate-400 hover:text-white transition">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Buying Guide</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Phone Reviews</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact Us</h3>
+                    <ul class="space-y-2">
+                        <li class="text-slate-400"><i class="fas fa-envelope mr-2"></i> team@findmytech.local</li>
+                        <li class="text-slate-400"><i class="fas fa-phone mr-2"></i> +91 98765 43210</li>
+                        <li class="text-slate-400"><i class="fas fa-map-marker-alt mr-2"></i> Mumbai, India</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800 mt-10 pt-6 text-center text-slate-500">
+                © 2025 Ai Smartphone Recommender — Built by Team
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shared JS -->
+    <script src="js/shared.js"></script>
+    <!-- Preferences JS -->
+    <script src="js/prefs.js"></script>
+</body>
+</html>

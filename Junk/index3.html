@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smartphone Recommender</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #10b981;
+            --accent: #8b5cf6;
+            --dark: #0f172a;
+            --darker: #020617;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 50%, #1e293b 100%);
+            min-height: 100vh;
+            color: #f1f5f9;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #60a5fa, #34d399, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 300% 300%;
+            animation: gradient 5s ease infinite;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.25);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .phone-card {
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .phone-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .phone-image {
+            transition: all 0.5s ease;
+        }
+        
+        .phone-card:hover .phone-image {
+            transform: scale(1.05);
+        }
+        
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 5s ease-in-out infinite;
+        }
+        
+        .chip {
+            transition: all 0.2s ease;
+        }
+        
+        .chip.active {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        
+        .comparison-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .comparison-table th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .stat-value {
+            font-weight: 600;
+            color: #60a5fa;
+        }
+        
+        .stat-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 3px;
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .mobile-menu {
+            transition: all 0.3s ease;
+            transform: translateY(-10px);
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .mobile-menu.open {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .page-transition {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .page-loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .priority-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .priority-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+
+        .priority-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            border: none;
+        }
+
+        .filter-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .filter-checkbox:checked {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .filter-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .spec-tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 py-4">
+        <div class="container mx-auto px-4">
+            <nav class="glass rounded-2xl flex items-center justify-between p-4">
+                <a href="#" class="flex items-center space-x-2" onclick="showPage('index')">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-black text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">AI Smartphone Recommender</span>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="nav-link" onclick="showPage('index')">Home</a>
+                    <a href="#" class="nav-link" onclick="showPage('preferences')">Find Smartphone</a>
+                    <a href="#" class="nav-link" onclick="showPage('about')">About</a>
+                    <a href="#" class="nav-link" onclick="showPage('index', 'contact')">Contact Us</a>
+                </div>
+
+                <button class="md:hidden text-white text-2xl" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu glass rounded-xl mt-2 mx-4 p-4" id="mobileMenu">
+            <a href="#" class="block py-2 px-4 rounded hover:bg-white/5" onclick="showPage('index')">Home</a>
+            <a href="#" class="block py-2 px-4 rounded hover:bg-white/5" onclick="showPage('preferences')">Find Smartphone</a>
+            <a href="#" class="block py-2 px-4 rounded hover:bg-white/5" onclick="showPage('about')">About</a>
+            <a href="#" class="block py-2 px-4 rounded hover:bg-white/5" onclick="showPage('index', 'contact')">Contact Us</a>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <div id="index" class="page active">
+        <main class="pt-32 pb-20 px-4">
+            <div class="container mx-auto">
+                <div class="text-center mb-16">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                        AI-Based Smartphone Recommendation
+                    </h1>
+                    <p class="text-xl text-slate-300 max-w-3xl mx-auto mb-10">
+                        Find the perfect smartphone tailored to your needs, preferences, and budget with our AI-powered recommendation system.
+                    </p>
+                    <a href="#" class="btn-primary px-8 py-4 rounded-full font-semibold text-lg inline-flex items-center" onclick="showPage('preferences')">
+                        <span>Find My Smartphone</span>
+                        <i class="fas fa-arrow-right ml-3"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
+                    <div class="glass rounded-2xl p-6 text-center feature-card">
+                        <div class="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-sliders-h text-blue-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Set Preferences</h3>
+                        <p class="text-slate-400">Tell us what matters most to you - budget, camera, performance, battery life, and more.</p>
+                    </div>
+
+                    <div class="glass rounded-2xl p-6 text-center feature-card">
+                        <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-robot text-green-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">AI Analysis</h3>
+                        <p class="text-slate-400">Our AI analyzes thousands of phones, reviews, and specifications to find your matches.</p>
+                    </div>
+
+                    <div class="glass rounded-2xl p-6 text-center feature-card">
+                        <div class="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-mobile-alt text-purple-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Get Recommendations</h3>
+                        <p class="text-slate-400">Receive personalized recommendations with detailed comparisons and buying options.</p>
+                    </div>
+                </div>
+
+                <div id="contact" class="mt-32">
+                    <div class="glass rounded-3xl p-10">
+                        <h2 class="text-3xl font-bold text-center mb-8">Contact Us</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div>
+                                <h3 class="text-xl font-semibold mb-4">Get in Touch</h3>
+                                <p class="text-slate-300 mb-6">Have questions about our AI smartphone recommendation system? We'd love to hear from you.</p>
+                                <div class="space-y-4">
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center mr-4">
+                                            <i class="fas fa-envelope text-blue-400"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-slate-400 text-sm">Email</p>
+                                            <p>support@smartrec.ai</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center mr-4">
+                                            <i class="fas fa-phone text-green-400"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-slate-400 text-sm">Phone</p>
+                                            <p>+91 98765 43210</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center mr-4">
+                                            <i class="fas fa-map-marker-alt text-purple-400"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-slate-400 text-sm">Address</p>
+                                            <p>Mumbai, India</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <form class="space-y-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Name</label>
+                                        <input type="text" class="form-control" placeholder="Your name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" placeholder="Your email">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Message</label>
+                                        <textarea class="form-control" rows="4" placeholder="Your message"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn-primary w-full py-3 rounded-lg font-semibold">Send Message</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Preferences Page -->
+    <div id="preferences" class="page">
+        <main class="pt-32 pb-20 px-4">
+            <div class="container mx-auto max-w-4xl">
+                <div class="glass rounded-3xl p-8">
+                    <h2 class="text-3xl font-bold mb-2">Find Your Perfect Smartphone</h2>
+                    <p class="text-slate-300 mb-8">Tell us what you're looking for and we'll recommend the best options for you.</p>
+
+                    <form id="preferencesForm" class="space-y-8">
+                        <!-- Price Range -->
+                        <div class="glass-inner rounded-2xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Price Range (₹)</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Minimum Price</label>
+                                    <input type="number" class="form-control" placeholder="5000" min="0" id="priceMin">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Maximum Price</label>
+                                    <input type="number" class="form-control" placeholder="100000" min="0" id="priceMax">
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <input type="range" min="5000" max="150000" value="50000" class="priority-slider" id="priceRange">
+                                <div class="flex justify-between text-sm text-slate-400 mt-2">
+                                    <span>5,000</span>
+                                    <span>1,50,000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Brands -->
+                        <div class="glass-inner rounded-2xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Preferred Brands (Optional)</h3>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="samsung">
+                                    <span>Samsung</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="apple">
+                                    <span>Apple</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="xiaomi">
+                                    <span>Xiaomi</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="oneplus">
+                                    <span>OnePlus</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="google">
+                                    <span>Google</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="oppo">
+                                    <span>Oppo</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="vivo">
+                                    <span>Vivo</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="filter-checkbox mr-2" name="brand" value="realme">
+                                    <span>Realme</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Specifications -->
+                        <div class="glass-inner rounded-2xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Specifications</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">RAM (GB)</label>
+                                    <select class="form-control" id="ram">
+                                        <option value="">Any</option>
+                                        <option value="4">4 GB</option>
+                                        <option value="6">6 GB</option>
+                                        <option value="8">8 GB</option>
+                                        <option value="12">12 GB</option>
+                                        <option value="16">16 GB</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Storage (GB)</label>
+                                    <select class="form-control" id="storage">
+                                        <option value="">Any</option>
+                                        <option value="64">64 GB</option>
+                                        <option value="128">128 GB</option>
+                                        <option value="256">256 GB</option>
+                                        <option value="512">512 GB</option>
+                                        <option value="1024">1 TB</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Battery Capacity (mAh)</label>
+                                    <select class="form-control" id="battery">
+                                        <option value="">Any</option>
+                                        <option value="4000">4000+ mAh</option>
+                                        <option value="5000">5000+ mAh</option>
+                                        <option value="6000">6000+ mAh</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Network</label>
+                                    <select class="form-control" id="network">
+                                        <option value="">Any</option>
+                                        <option value="4g">4G</option>
+                                        <option value="5g">5G</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Camera -->
+                        <div class="glass-inner rounded-2xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Camera Preferences</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Rear Camera</label>
+                                    <select class="form-control" id="rearCamera">
+                                        <option value="">Any</option>
+                                        <option value="basic">Basic (12-24MP)</option>
+                                        <option value="good">Good (48-64MP)</option>
+                                        <option value="excellent">Excellent (64MP+)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Front Camera</label>
+                                    <select class="form-control" id="frontCamera">
+                                        <option value="">Any</option>
+                                        <option value="basic">Basic (8-12MP)</option>
+                                        <option value="good">Good (16-24MP)</option>
+                                        <option value="excellent">Excellent (32MP+)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group mt-4">
+                                <label class="form-label">Camera Features</label>
+                                <div class="flex flex-wrap gap-3 mt-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="cameraFeature" value="ois">
+                                        <span>OIS</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="cameraFeature" value="telephoto">
+                                        <span>Telephoto</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="cameraFeature" value="ultrawide">
+                                        <span>Ultra-wide</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="cameraFeature" value="macro">
+                                        <span>Macro</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Display -->
+                        <div class="glass-inner rounded-2xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Display Preferences</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Display Type</label>
+                                    <select class="form-control" id="displayType">
+                                        <option value="">Any</option>
+                                        <option value="lcd">LCD</option>
+                                        <option value="oled">OLED</option>
+                                        <option value="amoled">AMOLED</option>
+                                        <option value="super-amoled">Super AMOLED</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Refresh Rate</label>
+                                    <select class="form-control" id="refreshRate">
+                                        <option value="">Any</option>
+                                        <option value="60">60Hz</option>
+                                        <option value="90">90Hz</option>
+                                        <option value="120">120Hz</option>
+                                        <option value="144">144Hz+</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group mt-4">
+                                <label class="form-label">Other Features</label>
+                                <div class="flex flex-wrap gap-3 mt-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="displayFeature" value="hdr">
+                                        <span>HDR</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="displayFeature" value="always-on">
+                                        <span>Always-on Display</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="displayFeature" value="high-brightness">
+                                        <span>High Brightness</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Priorities -->
+                        <div class="glass-inner rounded-2xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Set Your Priorities</h3>
+                            <p class="text-slate-300 mb-6">Drag sliders to indicate how important each feature is to you</p>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="form-label">Camera Quality</label>
+                                        <span class="text-slate-300" id="cameraValue">5</span>
+                                    </div>
+                                    <input type="range" min="1" max="10" value="5" class="priority-slider" id="cameraPriority">
+                                    <div class="flex justify-between text-sm text-slate-400 mt-1">
+                                        <span>Not Important</span>
+                                        <span>Very Important</span>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="form-label">Battery Life</label>
+                                        <span class="text-slate-300" id="batteryValue">5</span>
+                                    </div>
+                                    <input type="range" min="1" max="10" value="5" class="priority-slider" id="batteryPriority">
+                                    <div class="flex justify-between text-sm text-slate-400 mt-1">
+                                        <span>Not Important</span>
+                                        <span>Very Important</span>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="form-label">Performance</label>
+                                        <span class="text-slate-300" id="performanceValue">5</span>
+                                    </div>
+                                    <input type="range" min="1" max="10" value="5" class="priority-slider" id="performancePriority">
+                                    <div class="flex justify-between text-sm text-slate-400 mt-1">
+                                        <span>Not Important</span>
+                                        <span>Very Important</span>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="form-label">Display Quality</label>
+                                        <span class="text-slate-300" id="displayValue">5</span>
+                                    </div>
+                                    <input type="range" min="1" max="10" value="5" class="priority-slider" id="displayPriority">
+                                    <div class="flex justify-between text-sm text-slate-400 mt-1">
+                                        <span>Not Important</span>
+                                        <span>Very Important</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Features -->
+                        <div class="glass-inner rounded-2xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Additional Features</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <label class="form-label">Water Resistance</label>
+                                    <select class="form-control" id="waterResistance">
+                                        <option value="">Any</option>
+                                        <option value="ip67">IP67</option>
+                                        <option value="ip68">IP68</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Charging Speed</label>
+                                    <select class="form-control" id="chargingSpeed">
+                                        <option value="">Any</option>
+                                        <option value="slow">Slow (under 20W)</option>
+                                        <option value="medium">Medium (20-40W)</option>
+                                        <option value="fast">Fast (40W+)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group mt-4">
+                                <label class="form-label">Other Features</label>
+                                <div class="flex flex-wrap gap-3 mt-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="feature" value="wireless-charging">
+                                        <span>Wireless Charging</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="feature" value="reverse-wireless">
+                                        <span>Reverse Wireless Charging</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="feature" value="headphone-jack">
+                                        <span>Headphone Jack</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" name="feature" value="sd-card">
+                                        <span>SD Card Slot</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="button" class="btn-primary px-8 py-4 rounded-full font-semibold text-lg" onclick="showPage('recommendations')">
+                                <i class="fas fa-robot mr-2"></i> Get Recommendations
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Recommendations Page -->
+    <div id="recommendations" class="page">
+        <main class="pt-32 pb-20 px-4">
+            <div class="container mx-auto">
+                <div class="flex flex-col md:flex-row items-start justify-between gap-6 mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold mb-2">Recommended Smartphones</h2>
+                        <p class="text-slate-300">Based on your preferences, we found these perfect matches for you</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="form-group">
+                            <label class="form-label">Sort by</label>
+                            <select class="form-control" id="sortBy">
+                                <option value="relevance">Relevance</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="rating">Rating</option>
+                                <option value="newest">Newest</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Filter</label>
+                            <select class="form-control" id="filterBy">
+                                <option value="all">All</option>
+                                <option value="amazon">Amazon</option>
+                                <option value="flipkart">Flipkart</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Phone Card 1 -->
+                    <div class="glass rounded-2xl overflow-hidden phone-card">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Smartphone" class="w-full h-full object-cover phone-image">
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-semibold text-lg">Samsung Galaxy S23 Ultra</h3>
+                                    <p class="text-slate-400 text-sm">12GB RAM • 256GB Storage</p>
+                                </div>
+                                <div class="bg-green-400/20 text-green-400 text-xs px-2 py-1 rounded-full">
+                                    9.2/10
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star-half-alt text-yellow-400"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">4.5 (2.4k reviews)</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Battery</span>
+                                    <span class="font-semibold">92%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Camera</span>
+                                    <span class="font-semibold">96%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 96%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-6">
+                                <div class="text-2xl font-bold">₹1,24,999</div>
+                                <button class="btn-primary px-4 py-2 rounded-full text-sm">
+                                    View Details
+                                </button>
+                            </div>
+
+                            <div class="mt-4 flex justify-between">
+                                <span class="spec-tag">5G</span>
+                                <span class="spec-tag">120Hz</span>
+                                <span class="spec-tag">IP68</span>
+                                <span class="spec-tag">Wireless</span>
+                            </div>
+
+                            <div class="mt-4 flex justify-between items-center">
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Amazon
+                                </a>
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Flipkart
+                                </a>
+                                <button class="text-slate-400 hover:text-white">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Card 2 -->
+                    <div class="glass rounded-2xl overflow-hidden phone-card">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Smartphone" class="w-full h-full object-cover phone-image">
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-semibold text-lg">iPhone 14 Pro Max</h3>
+                                    <p class="text-slate-400 text-sm">6GB RAM • 256GB Storage</p>
+                                </div>
+                                <div class="bg-green-400/20 text-green-400 text-xs px-2 py-1 rounded-full">
+                                    9.4/10
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">4.8 (3.1k reviews)</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Performance</span>
+                                    <span class="font-semibold">98%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 98%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Display</span>
+                                    <span class="font-semibold">94%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 94%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-6">
+                                <div class="text-2xl font-bold">₹1,39,900</div>
+                                <button class="btn-primary px-4 py-2 rounded-full text-sm">
+                                    View Details
+                                </button>
+                            </div>
+
+                            <div class="mt-4 flex justify-between">
+                                <span class="spec-tag">5G</span>
+                                <span class="spec-tag">120Hz</span>
+                                <span class="spec-tag">IP68</span>
+                                <span class="spec-tag">MagSafe</span>
+                            </div>
+
+                            <div class="mt-4 flex justify-between items-center">
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Amazon
+                                </a>
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Flipkart
+                                </a>
+                                <button class="text-slate-400 hover:text-white">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Card 3 -->
+                    <div class="glass rounded-2xl overflow-hidden phone-card">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Smartphone" class="w-full h-full object-cover phone-image">
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-semibold text-lg">Google Pixel 7 Pro</h3>
+                                    <p class="text-slate-400 text-sm">12GB RAM • 128GB Storage</p>
+                                </div>
+                                <div class="bg-green-400/20 text-green-400 text-xs px-2 py-1 rounded-full">
+                                    8.7/10
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">4.6 (1.7k reviews)</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Camera</span>
+                                    <span class="font-semibold">94%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 94%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Software</span>
+                                    <span class="font-semibold">96%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 96%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-6">
+                                <div class="text-2xl font-bold">₹84,999</div>
+                                <button class="btn-primary px-4 py-2 rounded-full text-sm">
+                                    View Details
+                                </button>
+                            </div>
+
+                            <div class="mt-4 flex justify-between">
+                                <span class="spec-tag">5G</span>
+                                <span class="spec-tag">120Hz</span>
+                                <span class="spec-tag">IP68</span>
+                                <span class="spec-tag">Stock Android</span>
+                            </div>
+
+                            <div class="mt-4 flex justify-between items-center">
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Amazon
+                                </a>
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Flipkart
+                                </a>
+                                <button class="text-slate-400 hover:text-white">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Card 4 -->
+                    <div class="glass rounded-2xl overflow-hidden phone-card">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1598327105666-5b89351aff97?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Smartphone" class="w-full h-full object-cover phone-image">
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-semibold text-lg">OnePlus 11</h3>
+                                    <p class="text-slate-400 text-sm">8GB RAM • 128GB Storage</p>
+                                </div>
+                                <div class="bg-green-400/20 text-green-400 text-xs px-2 py-1 rounded-full">
+                                    8.9/10
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star-half-alt text-yellow-400"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">4.4 (1.9k reviews)</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Performance</span>
+                                    <span class="font-semibold">95%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 95%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Charging</span>
+                                    <span class="font-semibold">98%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 98%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-6">
+                                <div class="text-2xl font-bold">₹61,999</div>
+                                <button class="btn-primary px-4 py-2 rounded-full text-sm">
+                                    View Details
+                                </button>
+                            </div>
+
+                            <div class="mt-4 flex justify-between">
+                                <span class="spec-tag">5G</span>
+                                <span class="spec-tag">120Hz</span>
+                                <span class="spec-tag">Fast Charging</span>
+                                <span class="spec-tag">OxygenOS</span>
+                            </div>
+
+                            <div class="mt-4 flex justify-between items-center">
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Amazon
+                                </a>
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Flipkart
+                                </a>
+                                <button class="text-slate-400 hover:text-white">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Card 5 -->
+                    <div class="glass rounded-2xl overflow-hidden phone-card">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1616348436168-de43ad0db179?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Smartphone" class="w-full h-full object-cover phone-image">
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-semibold text-lg">Xiaomi 13 Pro</h3>
+                                    <p class="text-slate-400 text-sm">12GB RAM • 256GB Storage</p>
+                                </div>
+                                <div class="bg-green-400/20 text-green-400 text-xs px-2 py-1 rounded-full">
+                                    8.8/10
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star-half-alt text-yellow-400"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">4.3 (1.5k reviews)</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Camera</span>
+                                    <span class="font-semibold">93%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 93%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Battery</span>
+                                    <span class="font-semibold">91%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 91%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-6">
+                                <div class="text-2xl font-bold">₹79,999</div>
+                                <button class="btn-primary px-4 py-2 rounded-full text-sm">
+                                    View Details
+                                </button>
+                            </div>
+
+                            <div class="mt-4 flex justify-between">
+                                <span class="spec-tag">5G</span>
+                                <span class="spec-tag">120Hz</span>
+                                <span class="spec-tag">Fast Charging</span>
+                                <span class="spec-tag">Leica Camera</span>
+                            </div>
+
+                            <div class="mt-4 flex justify-between items-center">
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Amazon
+                                </a>
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Flipkart
+                                </a>
+                                <button class="text-slate-400 hover:text-white">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Card 6 -->
+                    <div class="glass rounded-2xl overflow-hidden phone-card">
+                        <div class="h-48 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Smartphone" class="w-full h-full object-cover phone-image">
+                        </div>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-semibold text-lg">Samsung Galaxy Z Flip5</h3>
+                                    <p class="text-slate-400 text-sm">8GB RAM • 256GB Storage</p>
+                                </div>
+                                <div class="bg-green-400/20 text-green-400 text-xs px-2 py-1 rounded-full">
+                                    8.5/10
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star-half-alt text-yellow-400"></i>
+                                </div>
+                                <span class="text-sm text-slate-400">4.2 (1.2k reviews)</span>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Design</span>
+                                    <span class="font-semibold">97%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 97%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-slate-400">Innovation</span>
+                                    <span class="font-semibold">96%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 96%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-6">
+                                <div class="text-2xl font-bold">₹99,999</div>
+                                <button class="btn-primary px-4 py-2 rounded-full text-sm">
+                                    View Details
+                                </button>
+                            </div>
+
+                            <div class="mt-4 flex justify-between">
+                                <span class="spec-tag">5G</span>
+                                <span class="spec-tag">Foldable</span>
+                                <span class="spec-tag">120Hz</span>
+                                <span class="spec-tag">IPX8</span>
+                            </div>
+
+                            <div class="mt-4 flex justify-between items-center">
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Amazon
+                                </a>
+                                <a href="#" class="text-blue-400 text-sm flex items-center">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Flipkart
+                                </a>
+                                <button class="text-slate-400 hover:text-white">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <button class="btn-secondary px-8 py-3 rounded-full font-semibold">
+                        Load More Results
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page">
+        <main class="pt-32 pb-20 px-4">
+            <div class="container mx-auto max-w-4xl">
+                <div class="glass rounded-3xl p-10">
+                    <h2 class="text-3xl font-bold mb-8 text-center">About AI Smartphone Recommender</h2>
+                    
+                    <div class="prose prose-invert max-w-none">
+                        <p class="text-lg text-slate-300 mb-6">
+                            AI Smartphone Recommender is an advanced platform that helps you find the perfect smartphone based on your unique preferences, needs, and budget. Our AI-powered system analyzes thousands of data points from various sources to provide personalized recommendations.
+                        </p>
+
+                        <h3 class="text-xl font-semibold mt-8 mb-4">How It Works</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="glass rounded-xl p-5 text-center">
+                                <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3">
+                                    <i class="fas fa-sliders-h text-blue-400"></i>
+                                </div>
+                                <h4 class="font-semibold mb-2">1. Set Preferences</h4>
+                                <p class="text-sm text-slate-400">Tell us what matters most to you - budget, camera, performance, and more.</p>
+                            </div>
+                            <div class="glass rounded-xl p-5 text-center">
+                                <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-3">
+                                    <i class="fas fa-robot text-green-400"></i>
+                                </div>
+                                <h4 class="font-semibold mb-2">2. AI Analysis</h4>
+                                <p class="text-sm text-slate-400">Our AI analyzes thousands of phones and reviews to find your matches.</p>
+                            </div>
+                            <div class="glass rounded-xl p-5 text-center">
+                                <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-3">
+                                    <i class="fas fa-mobile-alt text-purple-400"></i>
+                                </div>
+                                <h4 class="font-semibold mb-2">3. Get Recommendations</h4>
+                                <p class="text-sm text-slate-400">Receive personalized recommendations with detailed comparisons.</p>
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-semibold mt-8 mb-4">Our Technology</h3>
+                        <p class="text-slate-300 mb-6">
+                            Our platform uses advanced machine learning algorithms to analyze smartphone specifications, user reviews, and market trends. We gather data from multiple sources including Amazon, Flipkart, and manufacturer specifications to provide the most accurate recommendations.
+                        </p>
+
+                        <div class="glass rounded-xl p-6 mb-8">
+                            <h4 class="font-semibold mb-3">Data Sources</h4>
+                            <ul class="space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-400 mr-2"></i>
+                                    <span>Real-time pricing from Amazon and Flipkart</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-400 mr-2"></i>
+                                    <span>Detailed technical specifications from manufacturers</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-400 mr-2"></i>
+                                    <span>User reviews and ratings from multiple sources</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-400 mr-2"></i>
+                                    <span>Expert reviews from tech publications</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <h3 class="text-xl font-semibold mt-8 mb-4">Our Mission</h3>
+                        <p class="text-slate-300 mb-6">
+                            We believe that everyone should have access to the perfect smartphone that matches their needs and preferences. With hundreds of options available in the market, choosing the right phone can be overwhelming. Our mission is to simplify this process using AI technology and provide personalized recommendations that save you time and money.
+                        </p>
+
+                        <h3 class="text-xl font-semibold mt-8 mb-4">The Team</h3>
+                        <p class="text-slate-300 mb-6">
+                            Our team consists of AI experts, data scientists, and technology enthusiasts who are passionate about making technology accessible to everyone. We continuously work on improving our algorithms to provide better recommendations and user experience.
+                        </p>
+
+                        <div class="text-center mt-12">
+                            <a href="#" class="btn-primary px-8 py-3 rounded-full font-semibold" onclick="showPage('preferences')">
+                                Find Your Smartphone
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 border-t border-slate-800">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-green-400 flex items-center justify-center">
+                            <i class="fas fa-mobile-alt text-black"></i>
+                        </div>
+                        <span class="text-xl font-bold gradient-text">AI Smartphone Recommender</span>
+                    </div>
+                    <p class="text-slate-400 mb-4">AI-powered smartphone recommendations tailored to your needs and preferences.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Navigation</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-white transition" onclick="showPage('index')">Home</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition" onclick="showPage('preferences')">Find Smartphone</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition" onclick="showPage('about')">About Us</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition" onclick="showPage('index', 'contact')">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Buying Guide</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Phone Reviews</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact Us</h3>
+                    <ul class="space-y-2">
+                        <li class="text-slate-400"><i class="fas fa-envelope mr-2"></i> support@smartrec.ai</li>
+                        <li class="text-slate-400"><i class="fas fa-phone mr-2"></i> +91 98765 43210</li>
+                        <li class="text-slate-400"><i class="fas fa-map-marker-alt mr-2"></i> Mumbai, India</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800 mt-10 pt-6 text-center text-slate-500">
+                <p>© 2023 AI Smartphone Recommender. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Page navigation
+        function showPage(pageId, scrollToId = null) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Scroll to specific element if provided
+            if (scrollToId) {
+                setTimeout(() => {
+                    const element = document.getElementById(scrollToId);
+                    if (element) {
+                        element.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 100);
+            }
+            
+            // Close mobile menu if open
+            document.getElementById('mobileMenu').classList.remove('open');
+        }
+
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            menuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileMenu.classList.toggle('open');
+            });
+
+            // Close menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!menuBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
+                    mobileMenu.classList.remove('open');
+                }
+            });
+
+            // Close menu when clicking on a link
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.remove('open');
+                });
+            });
+
+            // Initialize priority sliders
+            const sliders = [
+                { slider: 'cameraPriority', value: 'cameraValue' },
+                { slider: 'batteryPriority', value: 'batteryValue' },
+                { slider: 'performancePriority', value: 'performanceValue' },
+                { slider: 'displayPriority', value: 'displayValue' }
+            ];
+
+            sliders.forEach(({ slider, value }) => {
+                const sliderElement = document.getElementById(slider);
+                const valueElement = document.getElementById(value);
+                
+                if (sliderElement && valueElement) {
+                    sliderElement.addEventListener('input', () => {
+                        valueElement.textContent = sliderElement.value;
+                    });
+                }
+            });
+
+            // Price range slider
+            const priceRange = document.getElementById('priceRange');
+            const priceMin = document.getElementById('priceMin');
+            const priceMax = document.getElementById('priceMax');
+            
+            if (priceRange && priceMin && priceMax) {
+                priceRange.addEventListener('input', () => {
+                    const value = priceRange.value;
+                    priceMin.value = Math.min(5000, value - 20000);
+                    priceMax.value = value;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
